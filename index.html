@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReComp — Accountability Protocol</title>
+<style>
+:root{
+  --lime:#A3E635;--lime-dk:#65A30D;--lime-dim:rgba(163,230,53,0.07);
+  --bg:#09111f;--s1:#0e1929;--s2:#141f30;--s3:#1a2640;--s4:#223050;
+  --bd:rgba(255,255,255,0.07);--bd2:rgba(255,255,255,0.13);--bd3:rgba(255,255,255,0.22);
+  --tx:#eef2ff;--m1:#7a8fa8;--m2:#3d5068;
+  --ok:#22c55e;--ok-bg:rgba(34,197,94,0.08);--ok-bd:rgba(34,197,94,0.25);
+  --warn:#f97316;--warn-bg:rgba(249,115,22,0.08);
+  --info:#60a5fa;--info-bg:rgba(96,165,250,0.08);--info-bd:rgba(96,165,250,0.25);
+  --red:#ef4444;--purple:#a78bfa;--teal:#2dd4bf;
+  --r:12px;--rm:8px;--rs:5px;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+
+/* ── ONBOARDING ── */
+#ob{min-height:100vh;display:flex;flex-direction:column}
+#dash{display:none}
+.ob-bar{height:3px;background:var(--s3);position:sticky;top:0;z-index:100}
+.ob-bar-fill{height:100%;background:var(--lime);transition:width .6s cubic-bezier(.4,0,.2,1)}
+.ob-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:2rem 1rem}
+.ob-card{width:100%;max-width:540px}
+.ob-eye{font-size:11px;font-weight:700;letter-spacing:1.2px;color:var(--lime);text-transform:uppercase;margin-bottom:10px}
+.ob-h{font-size:26px;font-weight:700;letter-spacing:-.5px;line-height:1.2;margin-bottom:8px}
+.ob-sub{font-size:14px;color:var(--m1);line-height:1.65;margin-bottom:1.8rem}
+.step{display:none}.step.active{display:block}
+
+/* TIER CARDS */
+.tier-grid{display:flex;flex-direction:column;gap:10px}
+.tc{border:0.5px solid var(--bd2);border-radius:var(--r);padding:1.1rem 1.3rem;cursor:pointer;transition:all .18s;background:var(--s2);position:relative;overflow:hidden}
+.tc::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--bd2);transition:background .18s}
+.tc.sel{border-color:var(--lime-dk);background:var(--lime-dim)}.tc.sel::after{background:var(--lime)}
+.tc:hover:not(.sel){border-color:var(--bd3);background:var(--s3)}
+.tc-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.tc-name{font-size:14px;font-weight:600}
+.tc-badge{font-size:10px;font-weight:700;letter-spacing:.6px;padding:2px 8px;border-radius:99px}
+.tc-desc{font-size:12px;color:var(--m1);line-height:1.55}
+
+/* FORM */
+.fg{margin-bottom:1.1rem}
+.fl{font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--m1);text-transform:uppercase;margin-bottom:6px;display:block}
+.fl-note{font-size:11px;color:var(--m2);margin-bottom:7px;line-height:1.5}
+.fi{width:100%;background:var(--s2);border:.5px solid var(--bd2);border-radius:var(--rm);padding:10px 13px;color:var(--tx);font-size:13px;font-family:var(--font);outline:none;transition:border-color .15s}
+.fi:focus{border-color:var(--lime-dk)}.fi::placeholder{color:var(--m2)}
+select.fi option{background:var(--s3)}
+.irow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.isuf{display:flex}
+.isuf .fi{border-radius:var(--rm) 0 0 var(--rm);border-right:none}
+.suf{background:var(--s3);border:.5px solid var(--bd2);border-radius:0 var(--rm) var(--rm) 0;padding:10px 11px;font-size:11px;color:var(--m1);white-space:nowrap}
+.unit-tog{display:flex;background:var(--s3);border:.5px solid var(--bd2);border-radius:var(--rm);overflow:hidden;width:fit-content;margin-bottom:1rem}
+.ub{padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--m1);transition:all .15s}
+.ub.on{background:var(--lime);color:#09111f}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:5px}
+.tag{padding:6px 13px;border-radius:99px;border:.5px solid var(--bd2);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;color:var(--m1);background:var(--s2)}
+.tag:hover{border-color:var(--bd3);color:var(--tx)}.tag.on{background:var(--lime);color:#09111f;border-color:var(--lime-dk);font-weight:700}
+.tag.on-red{background:rgba(239,68,68,.12);color:var(--red);border-color:rgba(239,68,68,.35);font-weight:600}
+
+/* NAV */
+.ob-nav{display:flex;justify-content:space-between;align-items:center;margin-top:1.8rem;padding-top:1.4rem;border-top:.5px solid var(--bd)}
+.btn-back{background:transparent;border:.5px solid var(--bd2);color:var(--m1);padding:9px 18px;border-radius:var(--rm);font-size:13px;cursor:pointer;transition:all .15s}
+.btn-back:hover{border-color:var(--bd3);color:var(--tx)}
+.btn-next{background:var(--lime);color:#09111f;border:none;padding:9px 22px;border-radius:var(--rm);font-size:13px;font-weight:700;cursor:pointer;transition:opacity .15s}
+.btn-next:disabled{opacity:.3;cursor:not-allowed}.btn-next:hover:not(:disabled){opacity:.88}
+
+/* SENS GRID */
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:7px;margin-top:6px}
+.si{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:var(--rm);border:.5px solid var(--bd);background:var(--s2);cursor:pointer;transition:all .15s}
+.si:hover{border-color:var(--bd2)}.si.on{background:rgba(239,68,68,.07);border-color:rgba(239,68,68,.28)}
+.si-box{width:15px;height:15px;border-radius:3px;border:.5px solid var(--bd2);background:var(--s3);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px}
+.si.on .si-box{background:var(--red);border-color:var(--red);color:#fff}
+.si-lbl{font-size:12px;color:var(--m1)}.si.on .si-lbl{color:var(--red)}
+
+/* GENERATING */
+#gen{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center}
+#gen.on{display:flex}
+.spin{width:44px;height:44px;border:2.5px solid var(--bd2);border-top-color:var(--lime);border-radius:50%;animation:sp .75s linear infinite;margin:0 auto 1.4rem}
+@keyframes sp{to{transform:rotate(360deg)}}
+.gl{font-size:12px;color:var(--m1);margin-bottom:6px;display:flex;align-items:center;gap:7px;opacity:0;transition:opacity .35s;text-align:left}
+.gl.vis{opacity:1}.gl.done{color:var(--ok)}
+
+/* ══ DASHBOARD ══ */
+.nav{background:var(--s1);border-bottom:.5px solid var(--bd2);display:flex;align-items:stretch;justify-content:space-between;position:sticky;top:0;z-index:80;padding:0 1.2rem}
+.nav-brand{display:flex;flex-direction:column;justify-content:center;padding:.8rem 0}
+.nav-brand h1{font-size:14px;font-weight:700;letter-spacing:-.2px}
+.nav-brand p{font-size:10px;color:var(--m1);margin-top:1px}
+.nav-tabs{display:flex;align-items:stretch}
+.nt{padding:0 .9rem;font-size:12px;font-weight:600;color:var(--m2);cursor:pointer;border:none;border-bottom:2px solid transparent;background:transparent;transition:all .15s;white-space:nowrap}
+.nt:hover{color:var(--tx)}.nt.on{color:var(--lime);border-bottom-color:var(--lime)}
+.nav-right{display:flex;align-items:center;gap:7px}
+.nbtn{font-size:11px;color:var(--m2);background:transparent;border:.5px solid var(--bd);border-radius:var(--rs);padding:4px 9px;cursor:pointer;transition:all .15s}
+.nbtn:hover{color:var(--red);border-color:var(--red)}
+.nbtng{color:var(--m1);border-color:var(--bd2)}.nbtng:hover{color:var(--lime);border-color:var(--lime-dk)}
+
+.dv{display:none;max-width:740px;margin:0 auto;padding:1.4rem 1rem 5rem}.dv.on{display:block}
+
+/* HERO */
+.hero{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:1.3rem}
+.hc{background:var(--s2);border:.5px solid var(--bd);border-radius:var(--rm);padding:11px 13px;text-align:center}
+.hv{font-size:19px;font-weight:700}.hl{font-size:10px;color:var(--m1);margin-top:2px;letter-spacing:.3px;text-transform:uppercase}
+
+/* BLOCKS */
+.blk{background:var(--s2);border:.5px solid var(--bd);border-radius:var(--r);padding:1.1rem 1.2rem;margin-bottom:.9rem}
+.bh{display:flex;align-items:center;gap:10px;margin-bottom:.9rem}
+.bi{width:30px;height:30px;border-radius:var(--rm);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.bt{font-size:13px;font-weight:600}.bs{font-size:11px;color:var(--m1);margin-top:1px}
+
+/* XP BAR */
+.xb{height:5px;background:var(--s3);border-radius:99px;overflow:hidden;margin-top:10px}
+.xf{height:100%;background:var(--lime);border-radius:99px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+.xlbl{font-size:10px;color:var(--m2);margin-top:5px;text-align:right}
+
+/* PHASE ROWS */
+.ph{display:flex;align-items:flex-start;gap:11px;padding:11px 12px;border-radius:var(--rm);border:.5px solid var(--bd);background:var(--s3);margin-bottom:7px;cursor:pointer;transition:all .15s;position:relative}
+.ph:hover:not(.ph-lock){border-color:var(--bd2)}.ph.ph-done{background:var(--ok-bg);border-color:var(--ok-bd)}
+.ph.ph-lock{opacity:.45;cursor:not-allowed}
+.ph-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;border:.5px solid var(--bd2);background:var(--s2);color:var(--m1);margin-top:1px;transition:all .2s}
+.ph.ph-done .ph-num{background:var(--ok);border-color:var(--ok);color:#09111f}
+.ph-active .ph-num{background:var(--lime);border-color:var(--lime-dk);color:#09111f}
+.ph-body{flex:1;min-width:0}
+.ph-title{font-size:12px;font-weight:600;color:var(--tx)}.ph.ph-done .ph-title{color:var(--ok);text-decoration:line-through;text-decoration-color:rgba(34,197,94,.35)}
+.ph-desc{font-size:11px;color:var(--m1);margin-top:3px;line-height:1.5}
+.ph-lock-tag{font-size:10px;color:var(--m2);display:flex;align-items:center;gap:4px;margin-top:4px}
+.ph-badge{font-size:9px;font-weight:700;letter-spacing:.5px;padding:2px 7px;border-radius:99px;margin-left:auto;flex-shrink:0;align-self:flex-start;margin-top:1px}
+
+/* APP CARDS */
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:9px}
+.app-card{background:var(--s3);border:.5px solid var(--bd);border-radius:var(--rm);padding:11px 13px;cursor:pointer;transition:all .15s;display:flex;gap:10px;align-items:flex-start}
+.app-card.got{background:var(--ok-bg);border-color:var(--ok-bd)}
+.app-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:var(--s2)}
+.app-info{flex:1;min-width:0}
+.app-name{font-size:12px;font-weight:600;color:var(--tx)}.app-card.got .app-name{color:var(--ok)}
+.app-cat{font-size:10px;color:var(--m2);margin-top:1px;text-transform:uppercase;letter-spacing:.4px}
+.app-desc{font-size:11px;color:var(--m1);margin-top:4px;line-height:1.45}
+.app-free{font-size:9px;font-weight:700;padding:2px 6px;border-radius:99px;background:var(--ok-bg);color:var(--ok);border:.5px solid var(--ok-bd);display:inline-block;margin-top:5px}
+.app-chk{width:16px;height:16px;border-radius:3px;border:.5px solid var(--bd2);background:var(--s2);flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.app-card.got .app-chk{background:var(--ok);border-color:var(--ok)}
+
+/* MACRO BARS */
+.mb{margin-bottom:9px}
+.mr{display:flex;align-items:center;gap:9px;margin-bottom:5px}
+.mn{font-size:12px;font-weight:600;width:55px;flex-shrink:0}
+.mt{flex:1;height:7px;background:var(--s3);border-radius:99px;overflow:hidden}
+.mf{height:100%;border-radius:99px;transition:width 1.1s ease}
+.mv{font-size:11px;color:var(--m1);width:75px;text-align:right;flex-shrink:0}
+
+/* INFO CARDS ROW */
+.ic-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:.9rem}
+.ic{background:var(--s3);border:.5px solid var(--bd);border-radius:var(--rm);padding:9px 11px}
+.ic-lbl{font-size:10px;color:var(--m2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.ic-val{font-size:15px;font-weight:600}.ic-note{font-size:10px;color:var(--m1);margin-top:2px}
+
+/* GROCERY */
+.gcat{margin-bottom:1rem}
+.gcat-head{font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--m1);text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;gap:8px}
+.gcat-cnt{font-size:10px;color:var(--m2);font-weight:400;letter-spacing:0}
+.gi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:7px}
+.gi{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--rs);border:.5px solid var(--bd);background:var(--s3);cursor:pointer;transition:all .15s}
+.gi:hover{border-color:var(--bd2)}.gi.got{background:var(--ok-bg);border-color:var(--ok-bd)}
+.gc{width:15px;height:15px;border-radius:3px;border:.5px solid var(--bd2);background:var(--s2);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.gi.got .gc{background:var(--ok);border-color:var(--ok)}
+.gc svg{display:none}.gi.got .gc svg{display:block}
+.gn{font-size:11px;color:var(--m1)}.gi.got .gn{color:var(--ok)}
+
+/* RECIPE STEPS */
+.rs{counter-reset:rs}
+.ri{display:flex;gap:12px;padding:10px 0;border-bottom:.5px solid var(--bd)}
+.ri:last-child{border-bottom:none}
+.rn{width:22px;height:22px;border-radius:50%;background:var(--lime-dim);border:.5px solid var(--lime-dk);color:var(--lime);font-size:11px;font-weight:700;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.rt{font-size:12px;font-weight:600;color:var(--tx)}.rd{font-size:11px;color:var(--m1);margin-top:2px;line-height:1.5}
+
+/* ALERTS */
+.alert{padding:10px 13px;border-radius:var(--rm);margin-bottom:.9rem;font-size:12px;line-height:1.55}
+.alert-warn{background:var(--warn-bg);border:.5px solid var(--warn-bd,rgba(249,115,22,.25));color:var(--warn)}
+.alert-info{background:var(--info-bg);border:.5px solid var(--info-bd);color:var(--info)}
+.alert-ok{background:var(--ok-bg);border:.5px solid var(--ok-bd);color:var(--ok)}
+
+/* PROGRESS RING */
+.ring-wrap{display:flex;flex-direction:column;align-items:center;gap:3px}
+.ring-sub{font-size:10px;color:var(--m2)}
+
+/* DIVIDER */
+.div{height:.5px;background:var(--bd);margin:1.2rem 0}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--s3);border:.5px solid var(--lime-dk);color:var(--lime);padding:9px 18px;border-radius:99px;font-size:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:999;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* SENSITIVITY CALLOUT */
+.sens-bar{background:rgba(239,68,68,.07);border:.5px solid rgba(239,68,68,.2);border-radius:var(--rm);padding:9px 13px;margin-bottom:.9rem;font-size:11px;color:#f87171;line-height:1.55}
+
+@media(max-width:480px){
+  .hero{grid-template-columns:repeat(2,1fr)}.ic-row{grid-template-columns:1fr 1fr}
+  .irow{grid-template-columns:1fr}.nav-tabs{overflow-x:auto}
+  .nt{padding:0 .7rem;font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ ONBOARDING ══════════ -->
+<div id="ob">
+  <div class="ob-bar"><div class="ob-bar-fill" id="obp" style="width:0%"></div></div>
+  <div class="ob-wrap">
+    <div class="ob-card">
+
+      <!-- STEP 0: TIER -->
+      <div class="step active" id="s0">
+        <div class="ob-eye">ReComp Protocol</div>
+        <div class="ob-h">Your accountability starts here.</div>
+        <div class="ob-sub">This is not a personal trainer. It's a structured accountability partner. Every section unlocks only after you complete the previous one — no skipping. Pick how much you want to share.</div>
+        <div class="tier-grid">
+          <div class="tc" data-t="simple" onclick="pickTier('simple',this)">
+            <div class="tc-top"><span class="tc-name">Simple</span><span class="tc-badge" style="background:var(--ok-bg);color:var(--ok);border:.5px solid var(--ok-bd)">BEGINNER</span></div>
+            <div class="tc-desc">Your weight and your goal. That's it. I'll build the protocol around that and handle the rest.</div>
+          </div>
+          <div class="tc" data-t="standard" onclick="pickTier('standard',this)">
+            <div class="tc-top"><span class="tc-name">Standard</span><span class="tc-badge" style="background:var(--info-bg);color:var(--info);border:.5px solid var(--info-bd)">INTERMEDIATE</span></div>
+            <div class="tc-desc">Add height, age, workout frequency and type. I'll calculate your real daily burn and phase your weeks properly.</div>
+          </div>
+          <div class="tc" data-t="pro" onclick="pickTier('pro',this)">
+            <div class="tc-top"><span class="tc-name">Pro</span><span class="tc-badge" style="background:rgba(167,139,250,.1);color:var(--purple);border:.5px solid rgba(167,139,250,.3)">ELITE</span></div>
+            <div class="tc-desc">Body fat %, lean mass, training split, current macros, performance priorities. You know your numbers — we'll optimize every variable.</div>
+          </div>
+        </div>
+        <div class="ob-nav" style="border:none;padding-top:1rem;justify-content:flex-end">
+          <button class="btn-next" id="bt0" onclick="gs(1)" disabled>Start →</button>
+        </div>
+      </div>
+
+      <!-- STEP 1: WEIGHT -->
+      <div class="step" id="s1">
+        <div class="ob-eye" id="s1-eye">Step 1</div>
+        <div class="ob-h">Your starting point</div>
+        <div class="ob-sub">This sets the foundation. Everything adapts to your numbers — not a generic template.</div>
+        <div style="margin-bottom:1rem">
+          <div class="fl">Units</div>
+          <div class="unit-tog"><button class="ub on" onclick="setU('kg',this)">kg</button><button class="ub" onclick="setU('lbs',this)">lbs</button></div>
+        </div>
+        <div class="irow">
+          <div class="fg"><label class="fl">Current weight</label><div class="isuf"><input class="fi" type="number" id="cw" placeholder="e.g. 90" min="30" max="300" oninput="chkW()"><span class="suf" id="su1">kg</span></div></div>
+          <div class="fg"><label class="fl">Goal weight</label><div class="isuf"><input class="fi" type="number" id="gw" placeholder="e.g. 80" min="30" max="300" oninput="chkW()"><span class="suf" id="su2">kg</span></div></div>
+        </div>
+        <div class="fg">
+          <label class="fl">Primary goal</label>
+          <div class="tags" id="goal-tags">
+            <div class="tag on" data-v="recomp" onclick="st(this,'goal')">Body recomposition</div>
+            <div class="tag" data-v="fat-loss" onclick="st(this,'goal')">Lose fat, keep muscle</div>
+            <div class="tag" data-v="lean" onclick="st(this,'goal')">Get lean and ripped</div>
+            <div class="tag" data-v="performance" onclick="st(this,'goal')">Athletic performance</div>
+          </div>
+        </div>
+        <div class="fg">
+          <label class="fl">Sex</label>
+          <div class="tags" id="sex-tags">
+            <div class="tag on" data-v="male" onclick="st(this,'sex')">Male</div>
+            <div class="tag" data-v="female" onclick="st(this,'sex')">Female</div>
+            <div class="tag" data-v="other" onclick="st(this,'sex')">Prefer not to say</div>
+          </div>
+        </div>
+        <div class="ob-nav">
+          <button class="btn-back" onclick="gs(0)">← Back</button>
+          <button class="btn-next" id="bt1" onclick="gs(2)" disabled>Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: SENSITIVITIES -->
+      <div class="step" id="s2">
+        <div class="ob-eye" id="s2-eye">Step 2</div>
+        <div class="ob-h">Food sensitivities</div>
+        <div class="ob-sub">This protocol is built on anti-inflammatory, gluten-free foundations. Mark what applies — every meal, grocery item and recipe will adapt automatically.</div>
+        <div class="sg" id="sg">
+          <div class="si on" data-v="gluten" onclick="ts(this)"><div class="si-box">✗</div><span class="si-lbl">Gluten</span></div>
+          <div class="si" data-v="dairy" onclick="ts(this)"><div class="si-box"></div><span class="si-lbl">Dairy</span></div>
+          <div class="si" data-v="nightshades" onclick="ts(this)"><div class="si-box"></div><span class="si-lbl">Nightshades</span></div>
+          <div class="si" data-v="fodmap" onclick="ts(this)"><div class="si-box"></div><span class="si-lbl">High-FODMAP</span></div>
+          <div class="si" data-v="eggs" onclick="ts(this)"><div class="si-box"></div><span class="si-lbl">Eggs</span></div>
+          <div class="si" data-v="nuts" onclick="ts(this)"><div class="si-box"></div><span class="si-lbl">Tree nuts</span></div>
+          <div class="si" data-v="soy" onclick="ts(this)"><div class="si-box"></div><span class="si-lbl">Soy</span></div>
+          <div class="si" data-v="corn" onclick="ts(this)"><div class="si-box"></div><span class="si-lbl">Corn</span></div>
+          <div class="si" data-v="sugar" onclick="ts(this)"><div class="si-box"></div><span class="si-lbl">Refined sugar</span></div>
+          <div class="si" data-v="artificial" onclick="ts(this)"><div class="si-box"></div><span class="si-lbl">Artificial sweeteners</span></div>
+        </div>
+        <div class="ob-nav">
+          <button class="btn-back" onclick="gs(1)">← Back</button>
+          <button class="btn-next" onclick="fromSens()">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: STANDARD -->
+      <div class="step" id="s3">
+        <div class="ob-eye">Step 3</div>
+        <div class="ob-h">Your body & lifestyle</div>
+        <div class="ob-sub">Lets us calculate your actual daily energy output — not a generic number from a website.</div>
+        <div class="irow">
+          <div class="fg"><label class="fl">Height</label><div class="isuf"><input class="fi" type="number" id="ht" placeholder="178" min="120" max="230" oninput="chkStd()"><span class="suf">cm</span></div></div>
+          <div class="fg"><label class="fl">Age</label><div class="isuf"><input class="fi" type="number" id="ag" placeholder="35" min="14" max="90" oninput="chkStd()"><span class="suf">yrs</span></div></div>
+        </div>
+        <div class="fg">
+          <label class="fl">Activity level</label>
+          <select class="fi" id="act" onchange="chkStd()">
+            <option value="">Select...</option>
+            <option value="1.2">Sedentary — desk job, minimal movement</option>
+            <option value="1.375">Lightly active — 1-3 workouts/week</option>
+            <option value="1.55">Moderately active — 3-5 workouts/week</option>
+            <option value="1.725">Very active — 6-7 intense sessions/week</option>
+            <option value="1.9">Athlete — 2x/day or physical job + training</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label class="fl">Workouts per week — <span id="wv" style="color:var(--lime)">4</span></label>
+          <input type="range" min="0" max="14" value="4" id="ww" oninput="document.getElementById('wv').textContent=this.value" style="width:100%;accent-color:var(--lime);margin-top:6px">
+        </div>
+        <div class="fg">
+          <label class="fl">Workout types</label>
+          <div class="tags">
+            <div class="tag" data-v="crossfit" onclick="mt(this)">CrossFit</div>
+            <div class="tag" data-v="lifting" onclick="mt(this)">Weight training</div>
+            <div class="tag" data-v="zone2" onclick="mt(this)">Zone 2 cardio</div>
+            <div class="tag" data-v="hiit" onclick="mt(this)">HIIT</div>
+            <div class="tag" data-v="cycling" onclick="mt(this)">Cycling</div>
+            <div class="tag" data-v="running" onclick="mt(this)">Running</div>
+            <div class="tag" data-v="swimming" onclick="mt(this)">Swimming</div>
+            <div class="tag" data-v="yoga" onclick="mt(this)">Yoga / mobility</div>
+          </div>
+        </div>
+        <div class="fg">
+          <label class="fl">Goal timeline</label>
+          <div class="tags" id="tl-tags">
+            <div class="tag" data-v="8" onclick="st(this,'tl')">8 weeks</div>
+            <div class="tag on" data-v="12" onclick="st(this,'tl')">12 weeks</div>
+            <div class="tag" data-v="16" onclick="st(this,'tl')">16 weeks</div>
+            <div class="tag" data-v="24" onclick="st(this,'tl')">6 months</div>
+          </div>
+        </div>
+        <div class="ob-nav">
+          <button class="btn-back" onclick="gs(2)">← Back</button>
+          <button class="btn-next" id="bt3" onclick="fromStd()" disabled>Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 4: PRO -->
+      <div class="step" id="s4">
+        <div class="ob-eye">Step 4 — Pro</div>
+        <div class="ob-h">Biometrics & performance</div>
+        <div class="ob-sub">Your numbers, your protocol. Every input sharpens the output.</div>
+        <div class="irow">
+          <div class="fg"><label class="fl">Body fat %</label><div class="isuf"><input class="fi" type="number" id="bf" placeholder="22" min="3" max="50"><span class="suf">%</span></div></div>
+          <div class="fg"><label class="fl">Target body fat %</label><div class="isuf"><input class="fi" type="number" id="bfg" placeholder="15" min="3" max="40"><span class="suf">%</span></div></div>
+        </div>
+        <div class="irow">
+          <div class="fg"><label class="fl">Current daily calories</label><div class="isuf"><input class="fi" type="number" id="ccal" placeholder="2600" min="800" max="6000"><span class="suf">kcal</span></div></div>
+          <div class="fg"><label class="fl">Current protein</label><div class="isuf"><input class="fi" type="number" id="cpro" placeholder="180" min="40" max="500"><span class="suf">g/day</span></div></div>
+        </div>
+        <div class="fg">
+          <label class="fl">Training split</label>
+          <div class="tags" id="split-tags">
+            <div class="tag" data-v="ppl" onclick="st(this,'split')">Push / Pull / Legs</div>
+            <div class="tag" data-v="ul" onclick="st(this,'split')">Upper / Lower</div>
+            <div class="tag" data-v="full" onclick="st(this,'split')">Full body</div>
+            <div class="tag" data-v="crossfit" onclick="st(this,'split')">CrossFit WOD</div>
+            <div class="tag" data-v="sport" onclick="st(this,'split')">Sport-specific</div>
+          </div>
+        </div>
+        <div class="fg">
+          <label class="fl">Current blockers</label>
+          <div class="tags">
+            <div class="tag" data-v="bloat" onclick="mt(this)">Chronic bloating</div>
+            <div class="tag" data-v="water" onclick="mt(this)">Water retention</div>
+            <div class="tag" data-v="plateau" onclick="mt(this)">Weight plateau</div>
+            <div class="tag" data-v="cortisol" onclick="mt(this)">High cortisol / stress</div>
+            <div class="tag" data-v="sleep" onclick="mt(this)">Poor sleep</div>
+            <div class="tag" data-v="inflammation" onclick="mt(this)">Joint inflammation</div>
+            <div class="tag" data-v="energy" onclick="mt(this)">Low energy</div>
+          </div>
+        </div>
+        <div class="fg">
+          <label class="fl">Performance priorities</label>
+          <div class="tags">
+            <div class="tag" data-v="strength" onclick="mt(this)">Max strength</div>
+            <div class="tag" data-v="endurance" onclick="mt(this)">Endurance</div>
+            <div class="tag" data-v="aesthetics" onclick="mt(this)">Aesthetics / look</div>
+            <div class="tag" data-v="recovery" onclick="mt(this)">Recovery speed</div>
+            <div class="tag" data-v="power" onclick="mt(this)">Explosive power</div>
+          </div>
+        </div>
+        <div class="ob-nav">
+          <button class="btn-back" onclick="gs(3)">← Back</button>
+          <button class="btn-next" onclick="gen()">Generate protocol →</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- GENERATING -->
+<div id="gen"><div class="spin"></div><div style="font-size:17px;font-weight:700;margin-bottom:5px">Building your protocol...</div><div style="font-size:12px;color:var(--m1)">Calibrating to your inputs</div><div id="glog" style="margin-top:1.4rem;min-width:280px"></div></div>
+
+<!-- ══════════ DASHBOARD ══════════ -->
+<div id="dash">
+  <nav class="nav">
+    <div class="nav-brand"><h1>ReComp</h1><p id="d-sub">Accountability Protocol</p></div>
+    <div class="nav-tabs">
+      <button class="nt on" onclick="sv('plan',this)">Plan</button>
+      <button class="nt" onclick="sv('apps',this)">Free Apps</button>
+      <button class="nt" onclick="sv('macros',this)">Macros</button>
+      <button class="nt" onclick="sv('meals',this)">Meal Prep</button>
+      <button class="nt" onclick="sv('grocery',this)">Grocery</button>
+    </div>
+    <div class="nav-right">
+      <button class="nbtn nbtng" onclick="reconfig()">⚙ Edit</button>
+      <button class="nbtn" onclick="resetProg()">Reset</button>
+    </div>
+  </nav>
+
+  <!-- PLAN -->
+  <div class="dv on" id="dv-plan">
+    <div style="margin-top:1.3rem">
+      <div id="d-badge" style="margin-bottom:.9rem"></div>
+      <div class="hero" id="d-hero"></div>
+      <div id="d-alerts"></div>
+      <div class="blk">
+        <div class="bh"><div class="bi" style="background:var(--lime-dim)">🎯</div><div><div class="bt">Your recomposition target</div><div class="bs" id="d-target-sub"></div></div></div>
+        <div class="ic-row" id="d-icards"></div>
+      </div>
+      <div class="blk">
+        <div class="bh"><div class="bi" style="background:var(--ok-bg)">🔒</div><div><div class="bt">Phase-locked protocol</div><div class="bs">Each phase unlocks only when the previous is complete</div></div></div>
+        <div id="d-phases"></div>
+        <div class="xb"><div class="xf" id="d-xf" style="width:0%"></div></div>
+        <div class="xlbl" id="d-xl">0 / 0 phases complete</div>
+      </div>
+      <div class="alert alert-info" style="font-size:11px">
+        ⚡ <strong>Remember:</strong> If external factors prevent you from completing a phase — work schedule, travel, family — that's a conversation for your trainer, employer or support system. This tool tracks what you control. Progress is progress.
+      </div>
+    </div>
+  </div>
+
+  <!-- FREE APPS -->
+  <div class="dv" id="dv-apps">
+    <div style="margin-top:1.3rem">
+      <div style="margin-bottom:1.2rem">
+        <div style="font-size:16px;font-weight:700;margin-bottom:4px">Free apps — your digital toolkit</div>
+        <div style="font-size:12px;color:var(--m1);line-height:1.6">Every app here is 100% free. Together they replace a personal trainer, a nutritionist, a recipe book, and a coach. Check each one off as you download it — that completes Phase 2 of your protocol.</div>
+      </div>
+      <div id="d-apps"></div>
+    </div>
+  </div>
+
+  <!-- MACROS -->
+  <div class="dv" id="dv-macros">
+    <div style="margin-top:1.3rem">
+      <div class="blk">
+        <div class="bh"><div class="bi" style="background:var(--info-bg)">⚡</div><div><div class="bt">Daily macro targets</div><div class="bs" id="d-macro-sub"></div></div></div>
+        <div id="d-mbars"></div>
+      </div>
+      <div class="ic-row" id="d-mcards"></div>
+      <div class="blk">
+        <div class="bh"><div class="bi" style="background:var(--warn-bg)">🕐</div><div><div class="bt">Nutrient timing</div><div class="bs">When to eat what for maximum recomposition</div></div></div>
+        <div id="d-timing"></div>
+      </div>
+      <div class="blk">
+        <div class="bh"><div class="bi" style="background:rgba(239,68,68,.08)">🚫</div><div><div class="bt">Always avoid</div><div class="bs">Based on your sensitivities + anti-inflammatory protocol</div></div></div>
+        <div id="d-avoid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEAL PREP -->
+  <div class="dv" id="dv-meals">
+    <div style="margin-top:1.3rem">
+      <div class="blk">
+        <div class="bh"><div class="bi" style="background:var(--warn-bg)">🍳</div><div><div class="bt">The Sunday batch cook system</div><div class="bs">90 minutes once a week. Zero decisions Mon–Fri.</div></div></div>
+        <div id="d-recipe-steps"></div>
+      </div>
+      <div class="blk" style="margin-top:.9rem">
+        <div class="bh"><div class="bi" style="background:var(--lime-dim)">📱</div><div><div class="bt">Finding recipes — the fastest method</div><div class="bs">Extract from Instagram in under 30 seconds</div></div></div>
+        <div class="rs" id="d-recipe-flow"></div>
+      </div>
+      <div class="blk" style="margin-top:.9rem">
+        <div class="bh"><div class="bi" style="background:var(--ok-bg)">⏱</div><div><div class="bt">Daily fuel schedule</div><div class="bs">Built around your macro targets</div></div></div>
+        <div id="d-fuel"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GROCERY -->
+  <div class="dv" id="dv-grocery">
+    <div style="margin-top:1.3rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <div><div style="font-size:15px;font-weight:700">Shopping checklist</div><div style="font-size:11px;color:var(--m1);margin-top:2px">Adapted to your sensitivities. Check off as you shop.</div></div>
+        <button onclick="clrG()" style="font-size:11px;color:var(--m2);background:transparent;border:.5px solid var(--bd);border-radius:var(--rs);padding:4px 9px;cursor:pointer">Clear</button>
+      </div>
+      <div id="d-grocery"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══ STATE ══ */
+let U={tier:'simple',unit:'kg'}, P={}, prog={}, appState={}, gState={};
+function save(){try{localStorage.setItem('rc_u',JSON.stringify(U));localStorage.setItem('rc_p',JSON.stringify(prog));localStorage.setItem('rc_a',JSON.stringify(appState));localStorage.setItem('rc_g',JSON.stringify(gState));}catch(e){}}
+function load(){try{U=JSON.parse(localStorage.getItem('rc_u')||'{}');}catch(e){U={}}try{prog=JSON.parse(localStorage.getItem('rc_p')||'{}');}catch(e){prog={}}try{appState=JSON.parse(localStorage.getItem('rc_a')||'{}');}catch(e){appState={}}try{gState=JSON.parse(localStorage.getItem('rc_g')||'{}');}catch(e){gState={}}}
+
+/* ══ ONBOARDING NAV ══ */
+let cur=0;
+function gs(n){document.getElementById('s'+cur).classList.remove('active');document.getElementById('s'+n).classList.add('active');cur=n;updProg()}
+function updProg(){const t=U.tier||'simple';const tot=t==='simple'?3:t==='standard'?4:5;document.getElementById('obp').style.width=Math.min((cur/tot)*100,95)+'%'}
+function pickTier(t,el){document.querySelectorAll('.tc').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');U.tier=t;document.getElementById('bt0').disabled=false}
+function setU(u,btn){U.unit=u;document.querySelectorAll('.ub').forEach(b=>b.classList.remove('on'));btn.classList.add('on');document.getElementById('su1').textContent=u;document.getElementById('su2').textContent=u}
+function chkW(){const c=+document.getElementById('cw').value,g=+document.getElementById('gw').value;document.getElementById('bt1').disabled=!(c>=30&&g>=30&&g<c)}
+function chkStd(){const h=+document.getElementById('ht').value,a=+document.getElementById('ag').value,act=document.getElementById('act').value;document.getElementById('bt3').disabled=!(h>100&&a>10&&act)}
+function st(el,grp){el.closest('.tags').querySelectorAll('.tag').forEach(t=>t.classList.remove('on'));el.classList.add('on')}
+function mt(el){el.classList.toggle('on')}
+function ts(el){el.classList.toggle('on');el.querySelector('.si-box').textContent=el.classList.contains('on')?'✗':''}
+function atv(grp){const el=document.querySelector(`#${grp}-tags .tag.on`);return el?el.dataset.v:null}
+function mAtv(sel){return Array.from(document.querySelectorAll(sel+' .tag.on')).map(e=>e.dataset.v)}
+function fromSens(){U.sens=Array.from(document.querySelectorAll('#sg .si.on')).map(e=>e.dataset.v);const t=U.tier;if(t==='simple')gen();else gs(3)}
+function fromStd(){U.ht=+document.getElementById('ht').value;U.ag=+document.getElementById('ag').value;U.act=+document.getElementById('act').value;U.ww=+document.getElementById('ww').value;U.tl=atv('tl')||'12';U.wTypes=mAtv('#s3');if(U.tier==='standard')gen();else gs(4)}
+
+/* ══ CALCULATIONS ══ */
+function calc(){
+  const toKg=U.unit==='lbs'?0.453592:1;
+  const cw=(+document.getElementById('cw').value||80)*toKg;
+  const gw=(+document.getElementById('gw').value||70)*toKg;
+  const sex=atv('sex')||'male';
+  const goal=atv('goal')||'recomp';
+  U.cw=Math.round(cw*10)/10;U.gw=Math.round(gw*10)/10;U.sex=sex;U.goal=goal;
+  const ht=U.ht||(sex==='female'?165:178);
+  const ag=U.ag||35;
+  const act=U.act||1.55;
+  const bmr=sex==='female'?10*cw+6.25*ht-5*ag-161:10*cw+6.25*ht-5*ag+5;
+  const tdee=Math.round(bmr*act);
+  const defPct=goal==='lean'?.18:goal==='performance'?.08:.13;
+  const cal=Math.round(tdee*(1-defPct));
+  const pro=Math.round(cw*2.2);
+  const fat=Math.round(cw*0.85);
+  const carb=Math.max(60,Math.round((cal-pro*4-fat*9)/4));
+  const diff=Math.round((cw-gw)*10)/10;
+  const weeklyDef=(tdee-cal)*7;
+  const kgW=Math.round(weeklyDef/7700*10)/10;
+  const wksN=Math.round(diff/Math.max(.05,kgW));
+  P={cw,gw,diff,sex,goal,ht,ag,act,bmr:Math.round(bmr),tdee,cal,pro,carb,fat,kgW,wksN,sens:U.sens||['gluten'],tl:+(U.tl||12),tier:U.tier};
+}
+
+/* ══ GENERATE ══ */
+function gen(){
+  calc();
+  document.getElementById('ob').style.display='none';
+  const gd=document.getElementById('gen');gd.classList.add('on');
+  const msgs=['⚡ Running biometric calculations (Mifflin-St Jeor)...','🔬 Mapping sensitivities to protocol...','📊 Computing macro targets for recomposition...','📱 Selecting free apps for your toolkit...','🥩 Building personalized meal prep system...','🔒 Locking phase sequence...','✅ Protocol ready.'];
+  const gl=document.getElementById('glog');gl.innerHTML='';
+  msgs.forEach(m=>{const d=document.createElement('div');d.className='gl';d.textContent=m;gl.appendChild(d)});
+  let i=0;const iv=setInterval(()=>{
+    const els=gl.querySelectorAll('.gl');
+    if(i>0)els[i-1].classList.add('done');
+    if(i<els.length){els[i].classList.add('vis');i++;}
+    else{clearInterval(iv);setTimeout(()=>{gd.classList.remove('on');save();buildDash();document.getElementById('dash').style.display='block';},400)}
+  },380)
+}
+
+/* ══ SVG HELPERS ══ */
+const chkSvg=(s='#09111f')=>`<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="${s}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,8 6.5,11.5 13,4.5"/></svg>`;
+
+/* ══ FREE APPS DATA ══ */
+const APPS=[
+  {id:'a1',icon:'📊',name:'MacroFactor',cat:'CALORIE TRACKING',desc:'Dynamically adjusts your calorie targets weekly based on real weight trend data. The smartest free tracker available.',free:'Free tier',link:'https://apps.apple.com/app/macrofactor-macro-tracker/id1550024673'},
+  {id:'a2',icon:'🍎',name:'MyFitnessPal',cat:'CALORIE TRACKING',desc:'Manual macro logging. Huge food database. Free version covers everything you need for daily tracking.',free:'Free',link:'https://apps.apple.com/app/myfitnesspal-calorie-counter/id341232718'},
+  {id:'a3',icon:'🎬',name:'Recime',cat:'RECIPE EXTRACTION',desc:'Paste any Instagram or TikTok video link — it extracts full ingredients and macros automatically. Your fastest path to new recipes.',free:'Free',link:'https://apps.apple.com/app/recime/id1640358798'},
+  {id:'a4',icon:'🌿',name:'Pluck — AI Recipe Saver',cat:'RECIPE EXTRACTION',desc:'Share any cooking video link and Pluck pulls the recipe. Create a folder called Skillet Macro Preps.',free:'Free',link:'https://apps.apple.com/app/pluck-recipe-saver/id1450015907'},
+  {id:'a5',icon:'🎞',name:'MealReel',cat:'RECIPE EXTRACTION',desc:'Backup recipe extractor for Instagram and TikTok. Use when Recime or Pluck miss a specific video format.',free:'Free',link:'https://apps.apple.com/app/mealreel/id1571236324'},
+  {id:'a6',icon:'🏃',name:'Strava',cat:'WORKOUT TRACKING',desc:'Log every Zone 2 ride, run, or cardio session. Your weekly endurance volume needs to be visible and accumulating.',free:'Free',link:'https://apps.apple.com/ca/app/strava/id426826309'},
+  {id:'a7',icon:'💪',name:'Strong',cat:'WORKOUT TRACKING',desc:'Track every lifting session — sets, reps, weight, rest times. Progress charts show you exactly where strength is growing.',free:'Free',link:'https://apps.apple.com/app/strong-workout-tracker-gym-log/id464254577'},
+  {id:'a8',icon:'🧘',name:'Insight Timer',cat:'RECOVERY & STRESS',desc:'Free guided meditations and breathing exercises. Cortisol management is non-negotiable for body recomposition.',free:'Free',link:'https://apps.apple.com/app/insight-timer-meditation-app/id337472899'},
+  {id:'a9',icon:'😴',name:'Sleep Cycle',cat:'RECOVERY & STRESS',desc:'Tracks sleep quality and wakes you at the lightest sleep phase. Recovery is where body recomposition actually happens.',free:'Free tier',link:'https://apps.apple.com/app/sleep-cycle-smart-alarm-clock/id320606217'},
+  {id:'a10',icon:'💧',name:'WaterMinder',cat:'HYDRATION',desc:'Tracks daily water intake. Dehydration kills performance and mimics hunger. Minimum 2.5L daily on this protocol.',free:'Free',link:'https://apps.apple.com/app/waterminder/id653031147'},
+  {id:'a11',icon:'🫀',name:'HeartWatch',cat:'ZONE 2 TRAINING',desc:'Pairs with Apple Watch to identify and track Zone 2 heart rate ranges. Zone 2 is your primary fat-burning tool.',free:'Free tier',link:'https://apps.apple.com/app/heartwatch-heart-rate-tracker/id1062745479'},
+  {id:'a12',icon:'📸',name:'Progress — Body Measurement',cat:'BODY TRACKING',desc:'Photo-based body composition tracking. The mirror and the scale tell different stories — this shows both.',free:'Free',link:'https://apps.apple.com/app/progress-body-measurement/id1036086710'},
+];
+
+/* ══ GROCERY DATA ══ */
+const GROCERY={
+  proteins:{label:'Proteins 🥩',items:(s)=>{const base=['Chicken breasts (organic / free-range)','Lean ground beef 93/7 (grass-fed)','Wild salmon (fresh or frozen)','Sardines in water','Turkey breast','Mackerel (fresh or canned)'];if(!s.includes('eggs'))base.push('Liquid egg whites','Eggs (free-range — max 3/week)');if(s.includes('dairy'))return base;base.push('Whey isolate (check label — GF)');return base}},
+  carbs:{label:'Carbs & Grains 🌾',items:(s)=>{const base=['White basmati rice','White jasmine rice','Quinoa','Buckwheat','Sweet potato / yams'];if(!s.includes('gluten'))base.push('Brown rice pasta','Lentil pasta');if(!s.includes('nightshades'))base.push('Sweet potato (roasted)');return base}},
+  veg:{label:'Vegetables 🥦',items:(s)=>{const ns=s.includes('nightshades');return ns?['Organic spinach (bulk)','Kale','Zucchini','Broccoli','Cauliflower','Cabbage','Bok choy','Cucumber','Carrots','Fennel']:['Organic spinach (bulk)','Kale','Zucchini','Broccoli','Cauliflower','Cabbage','Cherry tomatoes','Bell peppers','Cucumber','Carrots']}},
+  fats:{label:'Fats & Oils 🥑',items:(s)=>{const base=['Avocado oil spray','Extra virgin olive oil','Avocados','Ground flax seeds','Hemp seeds','Pumpkin seeds'];if(!s.includes('nuts'))base.push('Almonds','Walnuts','Almond butter');return base}},
+  spices:{label:'Spices & Flavour 🌿',items:()=>['Turmeric (daily — anti-inflammatory)','Ginger (fresh or powder)','Garlic powder','Onion powder','Sea salt','Black pepper','Cinnamon','Frank\'s RedHot (original)','Coconut aminos (GF soy sauce sub)','Organic salsa (no added sugar)']},
+  supps:{label:'Supplements 💊',items:(s)=>{const base=['LMNT Raw Unflavored electrolytes','Omega-3 fish oil','Magnesium glycinate (night)','Vitamin D3','Complex B vitamins'];if(s.includes('dairy'))base.push('Plant protein powder (pea or rice)');else base.push('Whey isolate OR plant protein');return base}},
+};
+
+/* ══ BUILD DASHBOARD ══ */
+function buildDash(){
+  const tc={simple:{label:'Simple',c:'var(--ok)',bg:'var(--ok-bg)',bd:'var(--ok-bd)'},standard:{label:'Standard',c:'var(--info)',bg:'var(--info-bg)',bd:'var(--info-bd)'},pro:{label:'Pro',c:'var(--purple)',bg:'rgba(167,139,250,.1)',bd:'rgba(167,139,250,.3)'}};
+  const t=tc[P.tier]||tc.simple;
+  document.getElementById('d-sub').textContent=`${P.tier} plan · ${P.cw}kg → ${P.gw}kg`;
+  document.getElementById('d-badge').innerHTML=`<span style="display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;letter-spacing:.6px;padding:3px 10px;border-radius:99px;background:${t.bg};color:${t.c};border:.5px solid ${t.bd}">${t.label} Plan</span>`;
+  // Hero
+  document.getElementById('d-hero').innerHTML=[
+    {v:P.cal+' kcal',l:'Daily calories',c:'var(--lime)'},
+    {v:P.pro+'g',l:'Protein target',c:'var(--info)'},
+    {v:P.tdee+' kcal',l:'TDEE',c:'var(--warn)'},
+    {v:'~'+P.wksN+' wks',l:'Est. to goal',c:'var(--teal)'},
+  ].map(h=>`<div class="hc"><div class="hv" style="color:${h.c}">${h.v}</div><div class="hl">${h.l}</div></div>`).join('');
+  // Alerts
+  const sl={gluten:'Gluten',dairy:'Dairy',nightshades:'Nightshades',fodmap:'High-FODMAP',eggs:'Eggs',nuts:'Tree nuts',soy:'Soy',corn:'Corn',sugar:'Refined sugar',artificial:'Artificial sweeteners'};
+  const sns=P.sens||[];
+  document.getElementById('d-alerts').innerHTML=sns.length?`<div class="sens-bar">🚫 <strong>Protocol adapted for:</strong> ${sns.map(s=>sl[s]||s).join(', ')} — all meals, macros and grocery items reflect your sensitivities.</div>`:'';
+  // Info cards
+  document.getElementById('d-target-sub').textContent=`${P.diff}kg to lose · ~${P.kgW}kg/week · ${P.wksN} weeks estimated`;
+  document.getElementById('d-icards').innerHTML=`
+    <div class="ic"><div class="ic-lbl">BMR</div><div class="ic-val">${P.bmr} kcal</div><div class="ic-note">Resting burn</div></div>
+    <div class="ic"><div class="ic-lbl">Daily deficit</div><div class="ic-val" style="color:var(--warn)">${P.tdee-P.cal} kcal</div><div class="ic-note">For recomposition</div></div>
+    <div class="ic"><div class="ic-lbl">Protein/kg</div><div class="ic-val">${(P.pro/P.cw).toFixed(1)}g</div><div class="ic-note">Muscle protection</div></div>`;
+  buildPhases();buildApps();buildMacros();buildMeals();buildGrocery();
+}
+
+/* ══ PHASES ══ */
+function buildPhases(){
+  const sns=P.sens||[];
+  const hasFODMAP=sns.includes('fodmap')||sns.includes('nightshades');
+  const phases=[
+    {id:'p0',title:'Remove all inflammatory blockers',desc:`Stop: ${sns.includes('gluten')?'all gluten (wheat, barley, rye, spelt), ':''} ${hasFODMAP?'high-FODMAP vegetables, ':''}artificial sweeteners, seed oils. Switch to LMNT electrolytes or sea salt + lemon water. This is Day 1.`,badge:'TODAY',bc:'var(--red)',bbc:'rgba(239,68,68,.12)'},
+    {id:'p1',title:'Set up your tracking apps',desc:`Download MacroFactor and MyFitnessPal (both free). Set calorie floor to ${P.cal} kcal. Log every meal for the first 14 days without changing anything. Data before decisions.`,badge:'APPS',bc:'var(--info)',bbc:'var(--info-bg)'},
+    {id:'p2',title:'Download your full free app toolkit',desc:'Head to the Free Apps tab and download every app on the list. Each one replaces a paid service. Check each off as you install it.',badge:'TOOLS',bc:'var(--purple)',bbc:'rgba(167,139,250,.1)'},
+    {id:'p3',title:'Extract 3 recipes using Recime or Pluck',desc:'Open Instagram → @cookingforgains_ → share a video → copy link → paste into Recime. Scale to 7 portions. Save to folder: Skillet Macro Preps. Repeat for 3 recipes.',badge:'RECIPES',bc:'var(--teal)',bbc:'rgba(45,212,191,.08)'},
+    {id:'p4',title:'Complete your first anti-inflammatory grocery run',desc:'Use the Grocery tab. Every item respects your sensitivities. Check items off as you buy them. Do not proceed to meal prep until this is done.',badge:'SHOP',bc:'var(--warn)',bbc:'var(--warn-bg)'},
+    {id:'p5',title:'Execute your first Sunday batch cook',desc:`Cook 3–4 lbs of protein in one pan. Divide into 7 containers with ${P.carb}g carbs and safe vegetables. 90 minutes. Week solved. See the Meal Prep tab for the exact sequence.`,badge:'COOK',bc:'var(--ok)',bbc:'var(--ok-bg)'},
+    {id:'p6',title:`Run the full ${P.tl||12}-week protocol`,desc:`Hit ${P.cal} kcal daily. Log everything. Weigh in same time every morning. If weight stalls for 4+ consecutive days → cut exactly 150 kcal in MacroFactor. That is the only variable you change.`,badge:'EXECUTE',bc:'var(--lime)',bbc:'var(--lime-dim)'},
+  ];
+  const done=phases.filter(p=>prog[p.id]).length;
+  const pct=Math.round(done/phases.length*100);
+  document.getElementById('d-xf').style.width=pct+'%';
+  document.getElementById('d-xl').textContent=`${done} / ${phases.length} phases complete · ${pct}%`;
+  document.getElementById('d-phases').innerHTML=phases.map((ph,i)=>{
+    const isDone=!!prog[ph.id];
+    const isLocked=i>0&&!prog[phases[i-1].id];
+    const isNext=!isDone&&!isLocked&&phases.slice(0,i).every(p=>prog[p.id]);
+    return`<div class="ph ${isDone?'ph-done':''} ${isLocked?'ph-lock':''} ${isNext?'ph-active':''}" onclick="togPh('${ph.id}',${i},${isLocked},${isDone})">
+      <div class="ph-num">${isDone?chkSvg():i+1}</div>
+      <div class="ph-body">
+        <div class="ph-title">${ph.title}</div>
+        <div class="ph-desc">${isLocked?`🔒 Complete phase ${i} to unlock`:(isDone?'✓ Done':ph.desc)}</div>
+        ${isNext?'<div class="ph-lock-tag" style="color:var(--lime);margin-top:4px">← You are here</div>':''}
+      </div>
+      <span class="ph-badge" style="color:${ph.bc};background:${ph.bbc};border:.5px solid ${ph.bc}33">${ph.badge}</span>
+    </div>`;
+  }).join('');
+}
+
+function togPh(id,idx,locked,done){
+  if(locked){toast('🔒 Complete phase '+(idx)+' first');return}
+  prog[id]=!prog[id];save();buildPhases();
+  if(prog[id])toast('Phase complete! Next phase unlocked ⚡');
+}
+
+/* ══ APPS ══ */
+function buildApps(){
+  const catOrder=['CALORIE TRACKING','RECIPE EXTRACTION','WORKOUT TRACKING','RECOVERY & STRESS','HYDRATION','ZONE 2 TRAINING','BODY TRACKING'];
+  const bycat={};
+  APPS.forEach(a=>{if(!bycat[a.cat])bycat[a.cat]=[];bycat[a.cat].push(a)});
+  document.getElementById('d-apps').innerHTML=catOrder.filter(c=>bycat[c]).map(cat=>`
+    <div style="margin-bottom:1.2rem">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.7px;color:var(--m2);text-transform:uppercase;margin-bottom:7px">${cat}</div>
+      <div class="app-grid">
+        ${bycat[cat].map(a=>{const got=!!appState[a.id];return`<div class="app-card ${got?'got':''}" onclick="togApp('${a.id}')">
+          <div class="app-chk">${got?chkSvg():''}</div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:6px">
+              <span style="font-size:18px">${a.icon}</span>
+              <div>
+                <div class="app-name">${a.name}</div>
+                <span class="app-free">${a.free}</span>
+              </div>
+            </div>
+            <div class="app-desc" style="margin-top:6px">${a.desc}</div>
+            <a href="${a.link}" target="_blank" rel="noopener" onclick="e=>{e.stopPropagation()}" style="font-size:10px;color:var(--teal);margin-top:5px;display:inline-block;text-decoration:none">Download →</a>
+          </div>
+        </div>`}).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function togApp(id){appState[id]=!appState[id];save();buildApps();if(appState[id])toast('App marked as downloaded ✓')}
+
+/* ══ MACROS ══ */
+function buildMacros(){
+  const macros=[{n:'Protein',g:P.pro,c:'#60a5fa',pct:Math.round(P.pro*4/P.cal*100)},{n:'Carbs',g:P.carb,c:'#A3E635',pct:Math.round(P.carb*4/P.cal*100)},{n:'Fats',g:P.fat,c:'#f97316',pct:Math.round(P.fat*9/P.cal*100)}];
+  document.getElementById('d-macro-sub').textContent=`${P.cal} kcal · ${P.tdee-P.cal} kcal deficit · ~${P.kgW}kg/week`;
+  document.getElementById('d-mbars').innerHTML=macros.map(m=>`<div class="mb"><div class="mr"><span class="mn" style="color:${m.c}">${m.n}</span><div class="mt"><div class="mf" style="width:${m.pct}%;background:${m.c}"></div></div><span class="mv">${m.g}g · ${m.pct}%</span></div></div>`).join('');
+  document.getElementById('d-mcards').innerHTML=`<div class="ic"><div class="ic-lbl">Daily calories</div><div class="ic-val" style="color:var(--lime)">${P.cal}</div><div class="ic-note">kcal/day</div></div><div class="ic"><div class="ic-lbl">Weekly deficit</div><div class="ic-val" style="color:var(--warn)">${((P.tdee-P.cal)*7).toLocaleString()}</div><div class="ic-note">kcal total</div></div><div class="ic"><div class="ic-lbl">Protein ratio</div><div class="ic-val">${(P.pro/P.cw).toFixed(1)}g/kg</div><div class="ic-note">Muscle protection</div></div>`;
+  const timing=[{t:'Morning',w:`${Math.round(P.pro*.28)}g protein + complex carbs. Sets hormonal tone. Never skip.`},{t:'Pre-workout',w:`${Math.round(P.carb*.25)}g carbs 60–90 min before training. Fuels performance.`},{t:'Post-workout',w:`${Math.round(P.pro*.35)}g protein within 45 min. Muscle protein synthesis window.`},{t:'Dinner',w:`${Math.round(P.pro*.25)}g protein + ${Math.round(P.fat*.5)}g fats. Slower digestion supports overnight recovery.`},{t:'Night',w:`Magnesium glycinate 30 min before bed. Recovery and sleep quality are non-negotiable.`}];
+  document.getElementById('d-timing').innerHTML=timing.map(t=>`<div style="display:flex;gap:12px;padding:9px 0;border-bottom:.5px solid var(--bd)"><span style="font-size:11px;font-weight:700;color:var(--lime);width:85px;flex-shrink:0;padding-top:1px">${t.t}</span><span style="font-size:11px;color:var(--m1);line-height:1.5">${t.w}</span></div>`).join('');
+  const avoidMap={gluten:['Wheat, barley, rye, spelt, kamut','Soy sauce (switch to coconut aminos)','Malt vinegar, beer','Seitan, couscous, farro','Most cereals and crackers'],dairy:['Milk, cheese, cream, yogurt','Whey protein → switch to plant protein','Butter → use coconut or olive oil'],nightshades:['Tomatoes and tomato sauce','All bell peppers','Regular potatoes → use sweet potato','Eggplant, paprika, chili'],fodmap:['Raw onion and garlic → use powder','Apples, pears, watermelon','Wheat, rye, barley'],artificial:['Sucralose, aspartame, saccharin','Diet sodas, sugar-free products','Sweetened electrolyte powders'],sugar:['White and brown sugar','Agave, corn syrup','Most packaged snacks and sauces'],corn:['Corn tortillas, popcorn','Cornstarch → use arrowroot','HFCS in most packaged foods']};
+  const sns=P.sens||[];const avoids=[];sns.forEach(s=>{if(avoidMap[s])avoids.push(...avoidMap[s])});
+  document.getElementById('d-avoid').innerHTML=avoids.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px">${[...new Set(avoids)].map(a=>`<div style="font-size:11px;color:var(--red);padding:6px 10px;border-radius:var(--rs);background:rgba(239,68,68,.05);border:.5px solid rgba(239,68,68,.15)">✗ ${a}</div>`).join('')}</div>`:'<div style="font-size:12px;color:var(--m1)">Base GF protocol applies. No additional restrictions.</div>';
+}
+
+/* ══ MEALS ══ */
+function buildMeals(){
+  const steps=[
+    {t:'Prep your protein',d:`Season ${Math.round(P.cw*.04)}kg of chicken breasts or lean beef (garlic powder, sea salt, black pepper, turmeric). One bowl, 5 minutes.`},
+    {t:'Start the cook',d:'Heat pan over medium-high. Add avocado oil. Sear protein on both sides until fully cooked through. No sticking, no burning. Lid on for the last 3 min.'},
+    {t:'Cook your carbs separately',d:`Cook ${P.carb}g worth of white basmati or jasmine rice per serving. Rice cooker or pot. While protein cooks — parallel, not sequential.`},
+    {t:'Prepare safe vegetables',d:`Wash and roughly chop spinach, zucchini, or kale. Add directly to the pan with protein for the last 2–3 min. Zero prep time wasted.`},
+    {t:'Divide into 7 containers',d:`Use a food scale. Each container gets equal protein, equal carbs, equal vegetables. ${Math.round(P.cal*.95)} kcal per meal minimum.`},
+    {t:'Refrigerate and label',d:'Containers 1–5 = Mon–Fri. Containers 6–7 = weekend. Stack in fridge. Week is done. No decisions required until next Sunday.'},
+  ];
+  document.getElementById('d-recipe-steps').innerHTML=`<div class="rs">${steps.map((s,i)=>`<div class="ri"><div class="rn">${i+1}</div><div><div class="rt">${s.t}</div><div class="rd">${s.d}</div></div></div>`).join('')}</div>`;
+  const flow=[
+    {t:'Open Instagram',d:'Search @cookingforgains_ — target chicken, beef, or rice-based videos. Skip heavy sauce content.'},
+    {t:'Tap Share → Copy Link',d:'That is all. Do not download. Do not screenshot. Just copy the link.'},
+    {t:'Open Recime or Pluck',d:'Paste the link. The app extracts all ingredients and macro counts automatically.'},
+    {t:'Save to your folder',d:'Save into "Skillet Macro Preps". Ignore sauce and veggie suggestions — swap to your grocery list.'},
+    {t:'Scale to 7 or 14 portions',d:'7 = lunch only for the week. 14 = lunch and dinner. The app recalculates all ingredient amounts.'},
+    {t:'Verify macros',d:`Cross-reference against your ${P.pro}g protein target. Adjust portion size until it hits.`},
+  ];
+  document.getElementById('d-recipe-flow').innerHTML=flow.map((s,i)=>`<div class="ri"><div class="rn">${i+1}</div><div><div class="rt">${s.t}</div><div class="rd">${s.d}</div></div></div>`).join('');
+  const fuel=[
+    {t:'Morning',w:`Liquid egg whites + 2 whole eggs scrambled. ${Math.round(P.pro*.28)}g protein. Fast, zero decisions.`},
+    {t:'Lunch',w:'Pull container from fridge. Reheat 90 sec. Done.'},
+    {t:'Intra-workout',w:'LMNT Raw Unflavored in 1L cold water. No sucralose. No aspartame.'},
+    {t:'Post-workout',w:`${Math.round(P.pro*.35)}g protein shake — water or unsweetened almond milk. No creatine during Phase 1.`},
+    {t:'Dinner',w:'Pull second container from fridge OR cook fresh in 10 min using your recipe folder.'},
+    {t:'Before bed',w:'Magnesium glycinate. Improves sleep depth and overnight muscle recovery.'},
+  ];
+  document.getElementById('d-fuel').innerHTML=fuel.map(f=>`<div style="display:flex;gap:12px;padding:9px 0;border-bottom:.5px solid var(--bd)"><span style="font-size:10px;font-weight:700;color:var(--lime);width:90px;flex-shrink:0;padding-top:2px;text-transform:uppercase;letter-spacing:.5px">${f.t}</span><span style="font-size:11px;color:var(--m1);line-height:1.5">${f.w}</span></div>`).join('');
+}
+
+/* ══ GROCERY ══ */
+function buildGrocery(){
+  const sns=P.sens||[];
+  document.getElementById('d-grocery').innerHTML=Object.entries(GROCERY).map(([k,cat])=>{
+    const items=cat.items(sns);
+    const cnt=items.filter(i=>gState['g_'+k+'_'+i.replace(/\W/g,'_')]).length;
+    return`<div class="gcat">
+      <div class="gcat-head">${cat.label}<span class="gcat-cnt">${cnt}/${items.length}</span></div>
+      <div class="gi-grid">${items.map(item=>{const gid='g_'+k+'_'+item.replace(/\W/g,'_');const got=!!gState[gid];return`<div class="gi ${got?'got':''}" onclick="togG('${gid}')"><div class="gc">${got?chkSvg():''}</div><span class="gn">${item}</span></div>`}).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+function togG(id){gState[id]=!gState[id];save();buildGrocery()}
+function clrG(){if(!confirm('Clear grocery checklist?'))return;gState={};save();buildGrocery();toast('List cleared')}
+
+/* ══ DASHBOARD NAV ══ */
+function sv(name,btn){document.querySelectorAll('.dv').forEach(v=>v.classList.remove('on'));document.querySelectorAll('.nt').forEach(t=>t.classList.remove('on'));document.getElementById('dv-'+name).classList.add('on');btn.classList.add('on')}
+function reconfig(){if(!confirm('Reconfigure your inputs? Progress is saved.'))return;document.getElementById('dash').style.display='none';document.getElementById('ob').style.display='flex';cur=0;document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));document.getElementById('s0').classList.add('active');document.getElementById('obp').style.width='0%'}
+function resetProg(){if(!confirm('Reset phase progress and grocery list?'))return;prog={};gState={};save();buildPhases();buildGrocery();toast('Progress reset')}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2400)}
+
+/* ══ INIT ══ */
+load();
+if(U.tier&&U.cw&&U.gw){P={...U};try{calc();}catch(e){}buildDash();document.getElementById('ob').style.display='none';document.getElementById('dash').style.display='block';}
+</script>
+</body>
+</html>
